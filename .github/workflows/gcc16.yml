@@ -33,6 +33,7 @@ jobs:
         run: |
           cmake -S . -B build-gcc16 \
             -DCMAKE_C_COMPILER=gcc \
+            -DCMAKE_BUILD_TYPE=RelWithDebInfo \
             -DENABLE_CUSTOM_COMPILER_FLAGS=ON \
             -DENABLE_CJSON_TEST=ON
 
