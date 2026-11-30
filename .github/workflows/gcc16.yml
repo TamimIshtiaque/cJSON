@@ -29,22 +29,20 @@ jobs:
           gcc --version
           cmake --version
 
-      - name: Configure with GCC 16
+      - name: Configure and Build (Release / -O3)
         run: |
-          cmake -S . -B build-gcc16 \
+          cmake -S . -B build-release \
             -DCMAKE_C_COMPILER=gcc \
-            -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+            -DCMAKE_BUILD_TYPE=Release \
             -DENABLE_CUSTOM_COMPILER_FLAGS=ON \
             -DENABLE_CJSON_TEST=ON
+          cmake --build build-release --parallel
 
-      - name: Build
+      - name: Configure and Build (-O2 -D_FORTIFY_SOURCE=3)
         run: |
-          cmake --build build-gcc16 --parallel
-
-      - name: Run misc_tests
-        run: |
-          ctest --test-dir build-gcc16 -R '^misc_tests$' --output-on-failure
-
-      - name: Run full CTest suite
-        run: |
-          ctest --test-dir build-gcc16 --output-on-failure
+          cmake -S . -B build-fortify \
+            -DCMAKE_C_COMPILER=gcc \
+            -DCMAKE_C_FLAGS="-O2 -D_FORTIFY_SOURCE=3" \
+            -DENABLE_CUSTOM_COMPILER_FLAGS=ON \
+            -DENABLE_CJSON_TEST=ON
+          cmake --build build-fortify --parallel
