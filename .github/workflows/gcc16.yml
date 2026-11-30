@@ -1,0 +1,49 @@
+name: GCC 16 Build and Test
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_ref:
+        description: 'Branch or ref to build and test'
+        required: true
+        default: 'master'
+
+jobs:
+  gcc16:
+    runs-on: ubuntu-latest
+    container:
+      image: gcc:16
+    steps:
+      - name: Checkout target ref
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.target_ref }}
+
+      - name: Install CMake
+        run: |
+          apt-get update
+          apt-get install -y cmake
+
+      - name: Show tool versions
+        run: |
+          gcc --version
+          cmake --version
+
+      - name: Configure with GCC 16
+        run: |
+          cmake -S . -B build-gcc16 \
+            -DCMAKE_C_COMPILER=gcc \
+            -DENABLE_CUSTOM_COMPILER_FLAGS=ON \
+            -DENABLE_CJSON_TEST=ON
+
+      - name: Build
+        run: |
+          cmake --build build-gcc16 --parallel
+
+      - name: Run misc_tests
+        run: |
+          ctest --test-dir build-gcc16 -R '^misc_tests$' --output-on-failure
+
+      - name: Run full CTest suite
+        run: |
+          ctest --test-dir build-gcc16 --output-on-failure
