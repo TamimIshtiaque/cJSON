@@ -29,20 +29,21 @@ jobs:
           gcc --version
           cmake --version
 
-      - name: Configure and Build (Release / -O3)
+      - name: Configure and Build (-O2 -flto=auto -DBUILD_SHARED_LIBS=OFF)
         run: |
-          cmake -S . -B build-release \
+          cmake -S . -B build-lto-static \
             -DCMAKE_C_COMPILER=gcc \
-            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_C_FLAGS="-O2 -flto=auto" \
+            -DBUILD_SHARED_LIBS=OFF \
             -DENABLE_CUSTOM_COMPILER_FLAGS=ON \
             -DENABLE_CJSON_TEST=ON
-          cmake --build build-release --parallel
+          cmake --build build-lto-static --parallel
 
-      - name: Configure and Build (-O2 -D_FORTIFY_SOURCE=3)
+      - name: Configure and Build (-O2 -flto=auto -D_FORTIFY_SOURCE=3)
         run: |
-          cmake -S . -B build-fortify \
+          cmake -S . -B build-lto-fortify \
             -DCMAKE_C_COMPILER=gcc \
-            -DCMAKE_C_FLAGS="-O2 -D_FORTIFY_SOURCE=3" \
+            -DCMAKE_C_FLAGS="-O2 -flto=auto -D_FORTIFY_SOURCE=3" \
             -DENABLE_CUSTOM_COMPILER_FLAGS=ON \
             -DENABLE_CJSON_TEST=ON
-          cmake --build build-fortify --parallel
+          cmake --build build-lto-fortify --parallel
